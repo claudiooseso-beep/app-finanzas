@@ -1,336 +1,391 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Compatibilidad total con iPhone y Android (pantalla completa y sin zoom en inputs) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mis Finanzas">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#2563eb">
 
-  <head>
-    <meta charset="UTF-8">
-    <title>Untitled</title>
-    <link rel="stylesheet" href="./style.css">
+  <title>App Finanzas Inteligente</title>
+  <link rel="stylesheet" href="style.css">
 
-  </head>
-    
-  <body>
-  <!-- Librerías externas: Chart.js (gráficos) y SheetJS (leer/crear Excel) -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Librerías externas: Chart.js (gráficos) y SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
 
-<div class="app-container">
-  <!-- Encabezado -->
-  <header class="header">
-    <div>
-      <h1>💰 App Finanzas Inteligente</h1>
-      <p class="subtitle">Reconocimiento automático de gastos, carga de Excel, presupuestos y alertas por WhatsApp</p>
-    </div>
-    <div class="header-actions">
-      <button id="btn-demo" class="btn btn-secondary">⚡ Cargar Ejemplo</button>
-      <button id="btn-csv" class="btn btn-outline">⬇️ Exportar CSV</button>
-    </div>
-  </header>
+  <!-- PANTALLA DE BLOQUEO (FACE ID + PATRÓN) -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2 id="lock-title">App Bloqueada</h2>
+      <p id="lock-subtitle" class="lock-subtitle">Dibuja tu patrón para ingresar</p>
 
-  <!-- REGISTRO RÁPIDO INTELIGENTE -->
-  <section class="card smart-box">
-    <div class="smart-header">
-      <h3>🤖 Informar Gasto o Ingreso Rápido</h3>
-      <span class="smart-hint">Ej: "Gasté 28.500 en supermercado Lider", "Uber 4500", "Sueldo 1.200.000"</span>
-    </div>
-    <form id="form-smart" class="smart-form">
-      <input
-        type="text"
-        id="smart-input"
-        placeholder="Escribe tu gasto o ingreso aquí..."
-        autocomplete="off"
-        required
-      >
-      <button type="submit" class="btn btn-primary">⚡ Registrar</button>
-    </form>
-    <div id="smart-preview" class="smart-preview hidden"></div>
-  </section>
+      <!-- Botón biométrico (Face ID / Touch ID / Huella) -->
+      <button id="btn-faceid-unlock" class="btn btn-faceid hidden">
+        👤 Desbloquear con Face ID / Huella
+      </button>
 
-  <!-- Barra de Filtros de Periodo -->
-  <section class="filter-bar card">
-    <div class="filter-group">
-      <label for="filtro-tipo">Periodo:</label>
-      <select id="filtro-tipo">
-        <option value="mes">Mes específico / en curso</option>
-        <option value="anio">Año completo</option>
-      </select>
-    </div>
-    <div class="filter-group" id="grupo-mes">
-      <label for="filtro-mes">Mes:</label>
-      <input type="month" id="filtro-mes">
-    </div>
-    <div class="filter-group hidden" id="grupo-anio">
-      <label for="filtro-anio">Año:</label>
-      <select id="filtro-anio"></select>
-    </div>
-    <div class="filter-summary" id="periodo-label"></div>
-  </section>
-
-  <!-- Centro de Alertas de Presupuesto -->
-  <section id="alertas-container" class="alertas-box hidden"></section>
-
-  <!-- Tarjetas KPI -->
-  <section class="kpi-grid">
-    <div class="kpi-card ingreso">
-      <span>Ingresos</span>
-      <strong id="kpi-ingresos">$0</strong>
-    </div>
-    <div class="kpi-card gasto">
-      <span>Gastos</span>
-      <strong id="kpi-gastos">$0</strong>
-    </div>
-    <div class="kpi-card balance">
-      <span>Balance</span>
-      <strong id="kpi-balance">$0</strong>
-    </div>
-    <div class="kpi-card presupuesto">
-      <span>Presupuesto Usado</span>
-      <strong id="kpi-presupuesto">0%</strong>
-      <small id="kpi-presupuesto-detalle">Sin límite global</small>
-    </div>
-  </section>
-
-  <!-- Navegación por Pestañas -->
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="tab-informes">📊 Informes</button>
-    <button class="tab-btn" data-tab="tab-excel">📂 Subir Excel</button>
-    <button class="tab-btn" data-tab="tab-movimientos">📝 Movimientos</button>
-    <button class="tab-btn" data-tab="tab-presupuestos">🎯 Presupuestos</button>
-    <button class="tab-btn" data-tab="tab-reglas">🧠 Reglas Auto</button>
-    <button class="tab-btn" data-tab="tab-whatsapp">💬 WhatsApp</button>
-  </nav>
-
-  <!-- PESTAÑA 1: INFORMES -->
-  <section id="tab-informes" class="tab-content active">
-    <div class="charts-grid">
-      <div class="card">
-        <h3>Gastos por Partida</h3>
-        <div class="chart-wrapper">
-          <canvas id="chart-partidas"></canvas>
+      <!-- Cuadrícula de Patrón 3x3 -->
+      <div class="pattern-wrapper" id="pattern-wrapper">
+        <svg id="pattern-svg" class="pattern-svg"></svg>
+        <div class="pattern-grid" id="pattern-grid">
+          <div class="pattern-dot" data-index="0"><span></span></div>
+          <div class="pattern-dot" data-index="1"><span></span></div>
+          <div class="pattern-dot" data-index="2"><span></span></div>
+          <div class="pattern-dot" data-index="3"><span></span></div>
+          <div class="pattern-dot" data-index="4"><span></span></div>
+          <div class="pattern-dot" data-index="5"><span></span></div>
+          <div class="pattern-dot" data-index="6"><span></span></div>
+          <div class="pattern-dot" data-index="7"><span></span></div>
+          <div class="pattern-dot" data-index="8"><span></span></div>
         </div>
       </div>
-      <div class="card">
-        <h3>Ingresos vs Gastos</h3>
-        <div class="chart-wrapper">
-          <canvas id="chart-comparativa"></canvas>
-        </div>
-      </div>
+
+      <p id="lock-error" class="lock-error"></p>
+      <button id="btn-skip-setup" class="btn-link hidden">Omitir bloqueo por ahora</button>
     </div>
+  </div>
 
-    <div class="card">
-      <h3>Desglose por Partida</h3>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Partida</th>
-              <th>Tipo</th>
-              <th>Movimientos</th>
-              <th>Total</th>
-              <th>% del Tipo</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-partidas"></tbody>
-        </table>
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div class="app-container" id="app-main">
+    <!-- Encabezado -->
+    <header class="header">
+      <div>
+        <h1>💰 App Finanzas</h1>
+        <p class="subtitle">Gastos, Excel, presupuestos y alertas</p>
       </div>
-    </div>
-  </section>
-
-  <!-- PESTAÑA 2: IMPORTAR EXCEL -->
-  <section id="tab-excel" class="tab-content">
-    <div class="card">
-      <div class="excel-header">
-        <div>
-          <h3>📂 Importar Gastos desde Excel (.xlsx, .xls, .csv)</h3>
-          <p class="helper-text">
-            Sube tu archivo o cartola bancaria. La app detecta automáticamente las columnas de <strong>Fecha, Descripción y Monto</strong> y asigna cada movimiento a su partida.
-          </p>
-        </div>
-        <button id="btn-descargar-plantilla" class="btn btn-outline">📥 Descargar Excel de Prueba</button>
+      <div class="header-actions">
+        <button id="btn-bloquear-ahora" class="btn btn-outline btn-icon" title="Bloquear App">🔒</button>
+        <button id="btn-demo" class="btn btn-secondary btn-sm-mobile">⚡ Ejemplo</button>
+        <button id="btn-csv" class="btn btn-outline btn-sm-mobile">⬇️ CSV</button>
       </div>
+    </header>
 
-      <label for="input-excel" class="dropzone" id="dropzone">
-        <input type="file" id="input-excel" accept=".xlsx,.xls,.csv" hidden>
-        <div class="dropzone-content">
-          <span class="dropzone-icon">📊</span>
-          <strong>Haz clic para seleccionar tu Excel o arrástralo aquí</strong>
-          <small>Soporta formatos .xlsx, .xls y .csv</small>
-        </div>
-      </label>
-    </div>
-
-    <!-- Vista previa de Excel cargado -->
-    <div id="excel-preview-card" class="card hidden">
-      <div class="excel-preview-top">
-        <div>
-          <h3>Vista Previa de Movimientos Reconocidos</h3>
-          <p class="helper-text" id="excel-resumen"></p>
-        </div>
-        <div class="excel-actions">
-          <button id="btn-cancelar-excel" class="btn btn-outline">Cancelar</button>
-          <button id="btn-confirmar-excel" class="btn btn-primary">✅ Confirmar e Importar</button>
-        </div>
+    <!-- REGISTRO RÁPIDO INTELIGENTE -->
+    <section class="card smart-box">
+      <div class="smart-header">
+        <h3>🤖 Informar Gasto o Ingreso</h3>
+        <span class="smart-hint">Ej: "Jumbo 28.500", "Uber 4500", "Sueldo 1.200.000"</span>
       </div>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Incluir</th>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Descripción</th>
-              <th>Monto</th>
-              <th>Partida Asignada (Editable)</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-excel-preview"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- PESTAÑA 3: MOVIMIENTOS MANUALES E HISTORIAL -->
-  <section id="tab-movimientos" class="tab-content">
-    <div class="card">
-      <h3>Registro Manual (con auto-detección de partida)</h3>
-      <form id="form-movimiento" class="form-grid">
-        <div class="form-field full-width">
-          <label for="mov-desc">Descripción (al escribir, sugiere la partida)</label>
-          <input type="text" id="mov-desc" placeholder="Ej: Farmacia Cruz Verde o Supermercado" required>
-        </div>
-        <div class="form-field">
-          <label for="mov-tipo">Tipo</label>
-          <select id="mov-tipo" required>
-            <option value="gasto">Gasto</option>
-            <option value="ingreso">Ingreso</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="mov-partida">Partida</label>
-          <select id="mov-partida" required></select>
-        </div>
-        <div class="form-field">
-          <label for="mov-fecha">Fecha</label>
-          <input type="date" id="mov-fecha" required>
-        </div>
-        <div class="form-field">
-          <label for="mov-monto">Monto ($)</label>
-          <input type="number" id="mov-monto" min="1" step="any" placeholder="Ej: 25000" required>
-        </div>
-        <div class="form-field full-width">
-          <button type="submit" class="btn btn-primary">➕ Guardar Movimiento</button>
-        </div>
+      <form id="form-smart" class="smart-form">
+        <input
+          type="text"
+          id="smart-input"
+          placeholder="Escribe tu gasto o ingreso..."
+          autocomplete="off"
+          required
+        >
+        <button type="submit" class="btn btn-primary">⚡ Registrar</button>
       </form>
-    </div>
+      <div id="smart-preview" class="smart-preview hidden"></div>
+    </section>
 
-    <div class="card">
-      <h3>Historial del Periodo</h3>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Partida</th>
-              <th>Descripción</th>
-              <th>Monto</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-movimientos"></tbody>
-        </table>
+    <!-- Barra de Filtros de Periodo -->
+    <section class="filter-bar card">
+      <div class="filter-group">
+        <label for="filtro-tipo">Periodo:</label>
+        <select id="filtro-tipo">
+          <option value="mes">Mes</option>
+          <option value="anio">Año</option>
+        </select>
       </div>
-    </div>
-  </section>
+      <div class="filter-group" id="grupo-mes">
+        <input type="month" id="filtro-mes">
+      </div>
+      <div class="filter-group hidden" id="grupo-anio">
+        <select id="filtro-anio"></select>
+      </div>
+      <div class="filter-summary" id="periodo-label"></div>
+    </section>
 
-  <!-- PESTAÑA 4: PRESUPUESTOS -->
-  <section id="tab-presupuestos" class="tab-content">
-    <div class="card">
-      <h3>🎯 Configurar Presupuestos Mensuales y Alertas</h3>
-      <p class="helper-text">
-        Define cuánto quieres gastar como máximo al mes en cada partida. Recibirás una alerta amarilla al superar el porcentaje de aviso y roja al llegar al 100%.
-      </p>
+    <!-- Centro de Alertas de Presupuesto -->
+    <section id="alertas-container" class="alertas-box hidden"></section>
 
-      <form id="form-presupuestos">
-        <div class="presupuesto-global-box">
-          <div class="form-field">
-            <label for="pres-global"><strong>Presupuesto Global Mensual ($)</strong></label>
-            <input type="number" id="pres-global" min="0" placeholder="Ej: 900000">
-          </div>
-          <div class="form-field">
-            <label for="pres-umbral"><strong>Avisar cuando supere el (%)</strong></label>
-            <input type="number" id="pres-umbral" min="50" max="99" value="80">
+    <!-- Tarjetas KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card ingreso">
+        <span>Ingresos</span>
+        <strong id="kpi-ingresos">$0</strong>
+      </div>
+      <div class="kpi-card gasto">
+        <span>Gastos</span>
+        <strong id="kpi-gastos">$0</strong>
+      </div>
+      <div class="kpi-card balance">
+        <span>Balance</span>
+        <strong id="kpi-balance">$0</strong>
+      </div>
+      <div class="kpi-card presupuesto">
+        <span>Presupuesto</span>
+        <strong id="kpi-presupuesto">0%</strong>
+        <small id="kpi-presupuesto-detalle">Sin límite</small>
+      </div>
+    </section>
+
+    <!-- Navegación por Pestañas (se convierte en barra inferior en smartphone) -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-informes">
+        <span class="tab-icon">📊</span><span class="tab-text">Informes</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-excel">
+        <span class="tab-icon">📂</span><span class="tab-text">Excel</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-movimientos">
+        <span class="tab-icon">📝</span><span class="tab-text">Lista</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-presupuestos">
+        <span class="tab-icon">🎯</span><span class="tab-text">Metas</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-reglas">
+        <span class="tab-icon">🧠</span><span class="tab-text">Reglas</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-whatsapp">
+        <span class="tab-icon">⚙️</span><span class="tab-text">Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- PESTAÑA 1: INFORMES -->
+    <section id="tab-informes" class="tab-content active">
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Gastos por Partida</h3>
+          <div class="chart-wrapper">
+            <canvas id="chart-partidas"></canvas>
           </div>
         </div>
-
-        <div id="lista-inputs-presupuesto" class="presupuestos-grid"></div>
-
-        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">💾 Guardar Presupuestos</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3>Estado Actual por Partida</h3>
-      <div id="barras-presupuesto" class="bars-container"></div>
-    </div>
-  </section>
-
-  <!-- PESTAÑA 5: REGLAS DE RECONOCIMIENTO -->
-  <section id="tab-reglas" class="tab-content">
-    <div class="card">
-      <h3>🧠 Enseñar Palabras Clave a la App</h3>
-      <p class="helper-text">
-        Agrega palabras clave (comercios, tiendas o conceptos) para que tanto el registro rápido como el importador de Excel los reconozcan automáticamente.
-      </p>
-      <form id="form-regla" class="form-grid">
-        <div class="form-field">
-          <label for="regla-palabra">Palabra clave (ej: starbucks, gym, vtr)</label>
-          <input type="text" id="regla-palabra" placeholder="Ej: starbucks" required>
+        <div class="card">
+          <h3>Ingresos vs Gastos</h3>
+          <div class="chart-wrapper">
+            <canvas id="chart-comparativa"></canvas>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="regla-partida">Asignar a la Partida</label>
-          <select id="regla-partida" required></select>
-        </div>
-        <div class="form-field" style="justify-content: flex-end;">
-          <button type="submit" class="btn btn-primary">➕ Agregar Regla</button>
-        </div>
-      </form>
-
-      <div id="lista-reglas" class="reglas-tags"></div>
-    </div>
-  </section>
-
-  <!-- PESTAÑA 6: WHATSAPP -->
-  <section id="tab-whatsapp" class="tab-content">
-    <div class="card">
-      <h3>💬 Enlace con WhatsApp</h3>
-      <p class="helper-text">Ingresa tu número con código de país sin signos (ejemplo Chile: <strong>56912345678</strong>).</p>
-
-      <div class="whatsapp-config">
-        <div class="form-field">
-          <label for="wa-numero">Número de WhatsApp</label>
-          <input type="tel" id="wa-numero" placeholder="56912345678">
-        </div>
-        <button id="btn-guardar-wa" class="btn btn-primary">💾 Guardar Número</button>
       </div>
 
-      <div class="whatsapp-actions">
-        <button id="btn-wa-informe" class="btn btn-whatsapp">📲 Enviar Informe del Periodo</button>
-        <button id="btn-wa-alertas" class="btn btn-warning">🚨 Enviar Alertas Activas</button>
+      <div class="card">
+        <h3>Desglose por Partida</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Partida</th>
+                <th>Tipo</th>
+                <th>Cant.</th>
+                <th>Total</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-partidas"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>Zona de Datos</h3>
-      <p class="helper-text">Todos los datos se guardan automáticamente en tu navegador.</p>
-      <button id="btn-borrar-todo" class="btn btn-danger">🗑️ Borrar Todos los Datos</button>
-    </div>
-  </section>
-</div>
+    <!-- PESTAÑA 2: IMPORTAR EXCEL -->
+    <section id="tab-excel" class="tab-content">
+      <div class="card">
+        <div class="excel-header">
+          <div>
+            <h3>📂 Importar desde Excel (.xlsx, .csv)</h3>
+            <p class="helper-text">
+              Sube tu archivo o cartola. Detecta Fecha, Descripción y Monto y clasifica cada gasto.
+            </p>
+          </div>
+          <button id="btn-descargar-plantilla" class="btn btn-outline">📥 Excel de Prueba</button>
+        </div>
 
-<!-- Notificación flotante -->
-<div id="toast" class="toast hidden"></div>
-    <script  src="./script.js"></script>
+        <label for="input-excel" class="dropzone" id="dropzone">
+          <input type="file" id="input-excel" accept=".xlsx,.xls,.csv" hidden>
+          <div class="dropzone-content">
+            <span class="dropzone-icon">📊</span>
+            <strong>Toca aquí para elegir tu archivo Excel</strong>
+            <small>Soporta .xlsx, .xls y .csv</small>
+          </div>
+        </label>
+      </div>
 
-  </body>
-  
+      <div id="excel-preview-card" class="card hidden">
+        <div class="excel-preview-top">
+          <div>
+            <h3>Movimientos Reconocidos</h3>
+            <p class="helper-text" id="excel-resumen"></p>
+          </div>
+          <div class="excel-actions">
+            <button id="btn-cancelar-excel" class="btn btn-outline">Cancelar</button>
+            <button id="btn-confirmar-excel" class="btn btn-primary">✅ Importar</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Ok</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Monto</th>
+                <th>Partida</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-excel-preview"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: MOVIMIENTOS -->
+    <section id="tab-movimientos" class="tab-content">
+      <div class="card">
+        <h3>Registro Manual</h3>
+        <form id="form-movimiento" class="form-grid">
+          <div class="form-field full-width">
+            <label for="mov-desc">Descripción</label>
+            <input type="text" id="mov-desc" placeholder="Ej: Farmacia o Supermercado" required>
+          </div>
+          <div class="form-field">
+            <label for="mov-tipo">Tipo</label>
+            <select id="mov-tipo" required>
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mov-partida">Partida</label>
+            <select id="mov-partida" required></select>
+          </div>
+          <div class="form-field">
+            <label for="mov-fecha">Fecha</label>
+            <input type="date" id="mov-fecha" required>
+          </div>
+          <div class="form-field">
+            <label for="mov-monto">Monto ($)</label>
+            <input type="number" id="mov-monto" min="1" step="any" placeholder="Ej: 25000" required>
+          </div>
+          <div class="form-field full-width">
+            <button type="submit" class="btn btn-primary">➕ Guardar Movimiento</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Historial del Periodo</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Partida</th>
+                <th>Descripción</th>
+                <th>Monto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabla-movimientos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: PRESUPUESTOS -->
+    <section id="tab-presupuestos" class="tab-content">
+      <div class="card">
+        <h3>🎯 Presupuestos Mensuales</h3>
+        <p class="helper-text">Define tus límites mensuales. Recibirás alertas al superar el porcentaje de aviso y al llegar al 100%.</p>
+
+        <form id="form-presupuestos">
+          <div class="presupuesto-global-box">
+            <div class="form-field">
+              <label for="pres-global"><strong>Presupuesto Global ($)</strong></label>
+              <input type="number" id="pres-global" min="0" placeholder="Ej: 900000">
+            </div>
+            <div class="form-field">
+              <label for="pres-umbral"><strong>Avisar desde (%)</strong></label>
+              <input type="number" id="pres-umbral" min="50" max="99" value="80">
+            </div>
+          </div>
+
+          <div id="lista-inputs-presupuesto" class="presupuestos-grid"></div>
+          <button type="submit" class="btn btn-primary full-btn" style="margin-top: 1rem;">💾 Guardar Presupuestos</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Estado Actual por Partida</h3>
+        <div id="barras-presupuesto" class="bars-container"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: REGLAS -->
+    <section id="tab-reglas" class="tab-content">
+      <div class="card">
+        <h3>🧠 Palabras Clave Automáticas</h3>
+        <p class="helper-text">Enseña a la app a reconocer tus comercios frecuentes.</p>
+        <form id="form-regla" class="form-grid">
+          <div class="form-field">
+            <label for="regla-palabra">Palabra clave</label>
+            <input type="text" id="regla-palabra" placeholder="Ej: starbucks, gym" required>
+          </div>
+          <div class="form-field">
+            <label for="regla-partida">Partida</label>
+            <select id="regla-partida" required></select>
+          </div>
+          <div class="form-field" style="justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">➕ Agregar Regla</button>
+          </div>
+        </form>
+        <div id="lista-reglas" class="reglas-tags"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 6: AJUSTES, SEGURIDAD Y WHATSAPP -->
+    <section id="tab-whatsapp" class="tab-content">
+      <!-- Tarjeta de Seguridad (Face ID y Patrón) -->
+      <div class="card">
+        <h3>🔐 Seguridad de Acceso (Face ID y Patrón)</h3>
+        <p class="helper-text" id="estado-seguridad-texto">Configura el bloqueo biométrico o cambia tu patrón de acceso.</p>
+
+        <div class="security-actions">
+          <button id="btn-activar-faceid" class="btn btn-faceid">👤 Activar Face ID / Huella</button>
+          <button id="btn-cambiar-patron" class="btn btn-secondary">🔄 Configurar / Cambiar Patrón</button>
+          <button id="btn-desactivar-bloqueo" class="btn btn-outline">🔓 Quitar Bloqueo</button>
+        </div>
+      </div>
+
+      <!-- Tarjeta de WhatsApp -->
+      <div class="card">
+        <h3>💬 Enlace con WhatsApp</h3>
+        <p class="helper-text">Número con código de país sin signos (ej. Chile: <strong>56912345678</strong>).</p>
+
+        <div class="whatsapp-config">
+          <div class="form-field" style="flex:1;">
+            <label for="wa-numero">Número de WhatsApp</label>
+            <input type="tel" id="wa-numero" placeholder="56912345678">
+          </div>
+          <button id="btn-guardar-wa" class="btn btn-primary">💾 Guardar</button>
+        </div>
+
+        <div class="whatsapp-actions">
+          <button id="btn-wa-informe" class="btn btn-whatsapp">📲 Enviar Informe</button>
+          <button id="btn-wa-alertas" class="btn btn-warning">🚨 Enviar Alertas</button>
+        </div>
+      </div>
+
+      <!-- Zona de Datos -->
+      <div class="card">
+        <h3>Zona de Datos</h3>
+        <p class="helper-text">Los datos se guardan localmente en este dispositivo.</p>
+        <button id="btn-borrar-todo" class="btn btn-danger">🗑️ Borrar Todos los Datos</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="script.js"></script>
+</body>
 </html>
