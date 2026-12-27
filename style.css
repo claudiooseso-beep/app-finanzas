@@ -88,55 +88,16 @@ body {
   user-select: none;
 }
 
-.pattern-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.pattern-grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  width: 100%;
-  height: 100%;
-}
-
-.pattern-dot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.pattern-dot span {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #cbd5e1;
-  transition: transform 0.15s, background 0.15s;
-}
-
-.pattern-dot.active span {
-  background: var(--primary);
-  transform: scale(1.3);
-  box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.2);
-}
-
-.pattern-dot.error span {
-  background: var(--danger);
-  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.2);
-}
-
+.pattern-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.pattern-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; height: 100%; }
+.pattern-dot { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pattern-dot span { width: 22px; height: 22px; border-radius: 50%; background: #cbd5e1; transition: transform 0.15s, background 0.15s; }
+.pattern-dot.active span { background: var(--primary); transform: scale(1.3); box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.2); }
+.pattern-dot.error span { background: var(--danger); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.2); }
 .lock-error { color: var(--danger); font-size: 0.85rem; font-weight: 600; min-height: 20px; }
 .btn-link { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 0.85rem; cursor: pointer; }
 
-/* --- MODAL DE ALERTA --- */
+/* --- MODALES --- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -152,7 +113,7 @@ body {
 .modal-card {
   background: #fff;
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
@@ -168,20 +129,22 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 18px;
-  background: #fef2f2;
-  border-bottom: 1px solid #fecaca;
+  padding: 15px 18px;
 }
 
-.modal-header h3 { margin: 0; color: #991b1b; font-size: 1.05rem; }
+.modal-header-danger { background: #fef2f2; border-bottom: 1px solid #fecaca; }
+.modal-header-danger h3 { margin: 0; color: #991b1b; font-size: 1.05rem; }
+.modal-header-primary { background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
+.modal-header-primary h3 { margin: 0; color: #1e3a8a; font-size: 1.05rem; }
+
 .btn-close-modal { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #991b1b; font-weight: bold; }
 
 .modal-body {
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 60vh;
+  gap: 12px;
+  max-height: 68vh;
   overflow-y: auto;
 }
 
@@ -194,14 +157,10 @@ body {
   background: #f8fafc;
 }
 
-/* --- HEADER Y CAMPANA --- */
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
+.modal-footer-between { justify-content: space-between; flex-wrap: wrap; }
 
+/* --- HEADER Y CAMPANA --- */
+.header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .header h1 { font-size: 1.45rem; }
 .subtitle { color: var(--muted); font-size: 0.85rem; }
 .header-actions { display: flex; gap: 6px; align-items: center; }
@@ -237,20 +196,8 @@ body {
 .card h4 { margin: 14px 0 6px; font-size: 0.9rem; color: var(--muted); }
 
 /* --- CAJA INTELIGENTE --- */
-.smart-box {
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
-  border: 1px solid #bfdbfe;
-}
-
-.smart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 10px;
-}
-
+.smart-box { background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); border: 1px solid #bfdbfe; }
+.smart-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .smart-header h3 { margin-bottom: 0; color: #1d4ed8; }
 .smart-hint { font-size: 0.78rem; color: var(--muted); }
 .smart-form { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -274,9 +221,8 @@ body {
 .filter-group { display: flex; align-items: center; gap: 6px; }
 .filter-summary { margin-left: auto; font-weight: 600; color: var(--primary); font-size: 0.88rem; }
 
-/* --- ALERTAS DE PRESUPUESTO (4 NIVELES) --- */
+/* --- ALERTAS --- */
 .alertas-box { display: flex; flex-direction: column; gap: 8px; }
-
 .alerta-item {
   display: flex;
   justify-content: space-between;
@@ -288,28 +234,16 @@ body {
   font-size: 0.88rem;
   font-weight: 500;
 }
-
 .alerta-info { background: #e0f2fe; color: #075985; border-left: 5px solid #0284c7; }
 .alerta-warning { background: #fef3c7; color: #92400e; border-left: 5px solid var(--warning); }
 .alerta-critical { background: #ffedd5; color: #9a3412; border-left: 5px solid var(--critical); }
 .alerta-danger { background: #fee2e2; color: #991b1b; border-left: 5px solid var(--danger); }
-
 .alerta-detalle { display: flex; flex-direction: column; gap: 2px; }
 .alerta-sub { font-size: 0.78rem; opacity: 0.9; }
 
 /* --- KPIS --- */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-
-.kpi-card {
-  background: var(--card);
-  padding: 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+.kpi-card { background: var(--card); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
 .kpi-card span { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 .kpi-card strong { font-size: 1.35rem; }
 .kpi-card small { font-size: 0.75rem; color: var(--muted); }
@@ -317,15 +251,95 @@ body {
 .kpi-card.gasto strong { color: var(--danger); }
 .kpi-card.balance strong { color: var(--primary); }
 
-/* --- TABS --- */
-.tabs {
-  display: flex;
-  gap: 8px;
-  border-bottom: 2px solid var(--border);
-  padding-bottom: 8px;
-  overflow-x: auto;
+/* --- RANKING DE GASTOS ("DÓNDE SE VAN LAS LUCAS") --- */
+.bloques-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
 }
 
+.bloque-pill {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bloque-pill span { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.bloque-pill strong { font-size: 1.1rem; color: #0f172a; }
+.bloque-pill small { font-size: 0.75rem; color: var(--primary); }
+
+.ranking-list { display: flex; flex-direction: column; gap: 10px; }
+
+.ranking-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ranking-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ranking-left { display: flex; align-items: center; gap: 8px; }
+.rank-num {
+  background: #eff6ff;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.rank-num.top1 { background: #fee2e2; color: #991b1b; }
+.rank-num.top2 { background: #ffedd5; color: #9a3412; }
+.rank-num.top3 { background: #fef3c7; color: #92400e; }
+
+.ranking-right { display: flex; align-items: center; gap: 10px; }
+.ranking-meta { font-size: 0.8rem; color: var(--muted); }
+
+/* --- FILTROS Y ACCIONES EN LOTE EN LISTA --- */
+.lista-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.lote-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lote-info { font-size: 0.88rem; font-weight: 600; color: #1e3a8a; }
+.lote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lote-controls select { min-height: 36px; padding: 6px 10px; font-size: 0.88rem; }
+
+.acciones-fila { display: flex; gap: 6px; white-space: nowrap; }
+
+/* --- TABS --- */
+.tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
 .tab-btn {
   background: transparent;
   border: none;
@@ -339,7 +353,6 @@ body {
   gap: 6px;
   white-space: nowrap;
 }
-
 .tab-btn.active { background: var(--primary); color: #fff; }
 .tab-content { display: none; flex-direction: column; gap: 16px; }
 .tab-content.active { display: flex; }
@@ -349,46 +362,14 @@ body {
 .chart-wrapper { position: relative; height: 250px; }
 
 /* --- EXCEL --- */
-.excel-header, .excel-preview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
+.excel-header, .excel-preview-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .excel-actions { display: flex; gap: 8px; }
-
-.excel-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.excel-stat {
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-}
-
+.excel-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.excel-stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
 .excel-stat span { font-size: 0.75rem; color: var(--muted); }
 .excel-stat strong { font-size: 1.05rem; }
 
-.dropzone {
-  display: block;
-  border: 2px dashed #94a3b8;
-  border-radius: var(--radius);
-  padding: 28px 16px;
-  text-align: center;
-  cursor: pointer;
-  background: #f8fafc;
-}
-
+.dropzone { display: block; border: 2px dashed #94a3b8; border-radius: var(--radius); padding: 28px 16px; text-align: center; cursor: pointer; background: #f8fafc; }
 .dropzone.dragover { border-color: var(--primary); background: #eff6ff; }
 .dropzone-content { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .dropzone-icon { font-size: 2rem; }
@@ -404,7 +385,6 @@ input, select {
   color: var(--text);
   min-height: 44px;
 }
-
 input[type="checkbox"] { min-height: auto; width: 18px; height: 18px; cursor: pointer; }
 input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
@@ -427,7 +407,6 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
   justify-content: center;
   gap: 6px;
 }
-
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-secondary { background: #334155; color: #fff; }
@@ -453,42 +432,20 @@ th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
 
 /* --- PRESUPUESTOS, PARTIDAS, AJUSTES --- */
 .helper-text { color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; }
-
-.presupuesto-global-box {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 10px;
-  margin-bottom: 14px;
-  border: 1px solid var(--border);
-}
-
+.presupuesto-global-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border); }
 .presupuestos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .bars-container { display: flex; flex-direction: column; gap: 14px; }
 .bar-item-header { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; gap: 8px; }
-.progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.progress-track { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
 .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
 .partidas-manager { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .reglas-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-
-.regla-chip {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
+.regla-chip { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; }
 .regla-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; font-size: 0.9rem; }
 
 .security-actions { display: flex; flex-direction: column; gap: 10px; }
-.toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; padding: 6px 0; }
+.toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; cursor: pointer; padding: 6px 0; }
 .whatsapp-config { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 16px; }
 .whatsapp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
