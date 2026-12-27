@@ -52,7 +52,7 @@
   <!-- MODAL DE ALERTA INMEDIATA DE PRESUPUESTO -->
   <div id="alert-modal" class="modal-overlay hidden">
     <div class="modal-card">
-      <div class="modal-header">
+      <div class="modal-header modal-header-danger">
         <h3>🚨 Aviso de Presupuesto</h3>
         <button id="btn-alert-modal-x" class="btn-close-modal">✕</button>
       </div>
@@ -61,6 +61,61 @@
         <button id="btn-alert-modal-wa" class="btn btn-whatsapp">📲 Enviar por WhatsApp</button>
         <button id="btn-alert-modal-close" class="btn btn-primary">Entendido</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA EDITAR MOVIMIENTO EXISTENTE -->
+  <div id="edit-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header modal-header-primary">
+        <h3>✏️ Editar Movimiento</h3>
+        <button id="btn-edit-modal-x" class="btn-close-modal" style="color:#1e3a8a;">✕</button>
+      </div>
+      <form id="form-editar-movimiento">
+        <div class="modal-body">
+          <input type="hidden" id="edit-id">
+          <div class="form-field">
+            <label for="edit-desc">Descripción</label>
+            <input type="text" id="edit-desc" required>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="edit-tipo">Tipo</label>
+              <select id="edit-tipo" required>
+                <option value="gasto">Egreso / Gasto</option>
+                <option value="ingreso">Ingreso</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="edit-fecha">Fecha</label>
+              <input type="date" id="edit-fecha" required>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="edit-partida">Partida</label>
+            <select id="edit-partida" required></select>
+          </div>
+          <div class="form-field hidden" id="edit-nueva-partida-wrap">
+            <label for="edit-nueva-partida-input">Nombre de la Nueva Partida</label>
+            <input type="text" id="edit-nueva-partida-input" placeholder="Ej: Mascotas, Diezmo...">
+          </div>
+          <div class="form-field">
+            <label for="edit-monto">Monto ($)</label>
+            <input type="number" id="edit-monto" min="1" step="any" required>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="edit-aprender-regla" checked>
+            <span>🧠 Recordar esta descripción para asignarla automáticamente a esta partida</span>
+          </label>
+        </div>
+        <div class="modal-footer modal-footer-between">
+          <button type="button" id="btn-edit-eliminar" class="btn btn-danger">🗑️ Borrar</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btn-edit-cancelar" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -86,13 +141,13 @@
     <section class="card smart-box">
       <div class="smart-header">
         <h3>🤖 Informar Gasto o Ingreso</h3>
-        <span class="smart-hint">Ej: "Pago CMR 85.000", "Seguro auto 42000", "Veterinario 20000 #Mascotas"</span>
+        <span class="smart-hint">Ej: "TC Santander 85.000", "Hipotecario 450000", "Teléfono Entel 25000"</span>
       </div>
       <form id="form-smart" class="smart-form">
         <input
           type="text"
           id="smart-input"
-          placeholder="Escribe tu movimiento (usa #Partida si deseas crear una nueva)..."
+          placeholder="Escribe tu movimiento (usa #Partida para crear una nueva)..."
           autocomplete="off"
           required
         >
@@ -165,8 +220,20 @@
       </button>
     </nav>
 
-    <!-- PESTAÑA 1: INFORMES -->
+    <!-- PESTAÑA 1: INFORMES Y RANKING DE GASTOS -->
     <section id="tab-informes" class="tab-content active">
+      <!-- Ranking: ¿En qué se van más las lucas? -->
+      <div class="card">
+        <div class="ranking-header">
+          <div>
+            <h3>💸 ¿En qué se están yendo más las lucas?</h3>
+            <p class="helper-text" style="margin-bottom:0;">Ordenado de mayor a menor gasto. Toca cualquier partida para ver, editar o borrar sus movimientos.</p>
+          </div>
+        </div>
+        <div id="resumen-bloques-gasto" class="bloques-resumen"></div>
+        <div id="ranking-gastos" class="ranking-list"></div>
+      </div>
+
       <div class="charts-grid">
         <div class="card">
           <h3>Gastos por Partida</h3>
@@ -175,7 +242,7 @@
           </div>
         </div>
         <div class="card">
-          <h3>Ingresos vs Gastos</h3>
+          <h3>Ingresos vs Egresos</h3>
           <div class="chart-wrapper">
             <canvas id="chart-comparativa"></canvas>
           </div>
@@ -183,7 +250,7 @@
       </div>
 
       <div class="card">
-        <h3>Desglose por Partida</h3>
+        <h3>Desglose Completo por Partida</h3>
         <div class="table-responsive">
           <table>
             <thead>
@@ -193,6 +260,7 @@
                 <th>Cant.</th>
                 <th>Total</th>
                 <th>%</th>
+                <th>Acción</th>
               </tr>
             </thead>
             <tbody id="tabla-partidas"></tbody>
@@ -208,7 +276,7 @@
           <div>
             <h3>📂 Importar Ingresos y Egresos desde Excel</h3>
             <p class="helper-text">
-              Sube tu cartola bancaria o planilla (.xlsx, .xls, .csv). Detecta automáticamente encabezados, <strong>Ingresos (Abonos)</strong>, <strong>Egresos (Cargos)</strong> y asigna o crea partidas nuevas sin tocar el código.
+              Sube tu cartola bancaria o planilla (.xlsx, .xls, .csv). Detecta encabezados, <strong>Ingresos (Abonos)</strong>, <strong>Egresos (Cargos)</strong> y clasifica o crea partidas automáticamente.
             </p>
           </div>
           <button id="btn-descargar-plantilla" class="btn btn-outline">📥 Excel de Prueba</button>
@@ -256,14 +324,14 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: MOVIMIENTOS -->
+    <!-- PESTAÑA 3: MOVIMIENTOS (CON FILTRO, EDICIÓN Y BORRADO POR PARTIDA) -->
     <section id="tab-movimientos" class="tab-content">
       <div class="card">
         <h3>Registro Manual</h3>
         <form id="form-movimiento" class="form-grid">
           <div class="form-field full-width">
             <label for="mov-desc">Descripción (sugiere la partida al escribir)</label>
-            <input type="text" id="mov-desc" placeholder="Ej: Cuota crédito consumo, CMR, Seguro auto..." required>
+            <input type="text" id="mov-desc" placeholder="Ej: TC Santander, Hipotecario, Teléfono Entel..." required>
           </div>
           <div class="form-field">
             <label for="mov-tipo">Tipo</label>
@@ -295,7 +363,40 @@
       </div>
 
       <div class="card">
-        <h3>Historial del Periodo</h3>
+        <h3>Historial del Periodo (Filtrar, Editar y Borrar por Partida)</h3>
+
+        <!-- Filtros del Historial -->
+        <div class="lista-filtros">
+          <div class="form-field">
+            <label for="filtro-lista-partida">Filtrar por Partida</label>
+            <select id="filtro-lista-partida">
+              <option value="__TODAS__">Todas las partidas</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="filtro-lista-tipo">Tipo</label>
+            <select id="filtro-lista-tipo">
+              <option value="todos">Todos</option>
+              <option value="gasto">Solo Egresos</option>
+              <option value="ingreso">Solo Ingresos</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="filtro-lista-texto">Buscar</label>
+            <input type="text" id="filtro-lista-texto" placeholder="Ej: santander, jumbo...">
+          </div>
+        </div>
+
+        <!-- Barra de acciones masivas cuando se selecciona una partida -->
+        <div id="acciones-lote-partida" class="lote-box hidden">
+          <div class="lote-info" id="lote-info-texto"></div>
+          <div class="lote-controls">
+            <select id="select-reasignar-destino"></select>
+            <button type="button" id="btn-reasignar-lote" class="btn btn-primary btn-sm">🔄 Mover todos a esta partida</button>
+            <button type="button" id="btn-borrar-lote-partida" class="btn btn-danger btn-sm">🗑️ Borrar todos de esta partida</button>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table>
             <thead>
@@ -305,7 +406,7 @@
                 <th>Partida</th>
                 <th>Descripción</th>
                 <th>Monto</th>
-                <th></th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="tabla-movimientos"></tbody>
@@ -326,7 +427,7 @@
           <div class="presupuesto-global-box">
             <div class="form-field">
               <label for="pres-global"><strong>Presupuesto Global Mensual ($)</strong></label>
-              <input type="number" id="pres-global" min="0" placeholder="Ej: 1200000">
+              <input type="number" id="pres-global" min="0" placeholder="Ej: 1500000">
             </div>
             <div class="form-field">
               <label for="pres-umbral"><strong>Primera Alerta Preventiva (%)</strong></label>
@@ -350,7 +451,7 @@
       <div class="card">
         <h3>📁 Crear o Reconocer Partidas (Sin tocar código)</h3>
         <p class="helper-text">
-          Agrega nuevas partidas aquí. Si ingresas una que ya existe (incluso con otra escritura o sin tilde), el sistema la reconoce automáticamente y solo suma sus nuevas palabras clave.
+          Agrega nuevas partidas aquí. Si ingresas una repetida o parecida, el sistema la reconoce automáticamente y suma sus palabras clave.
         </p>
         <form id="form-nueva-partida" class="form-grid">
           <div class="form-field">
@@ -407,10 +508,9 @@
 
     <!-- PESTAÑA 6: AJUSTES, SEGURIDAD, NOTIFICACIONES Y WHATSAPP -->
     <section id="tab-whatsapp" class="tab-content">
-      <!-- Notificaciones -->
       <div class="card">
         <h3>🔔 Alertas y Notificaciones de Presupuesto</h3>
-        <p class="helper-text" id="estado-notif-texto">Activa las notificaciones del navegador/teléfono para recibir avisos cuando te acerques a tu límite.</p>
+        <p class="helper-text" id="estado-notif-texto">Activa las notificaciones para recibir avisos cuando te acerques a tu límite.</p>
         <div class="security-actions">
           <button id="btn-activar-notif" class="btn btn-primary">🔔 Activar Notificaciones en este Dispositivo</button>
           <label class="toggle-row">
@@ -420,7 +520,6 @@
         </div>
       </div>
 
-      <!-- Seguridad -->
       <div class="card">
         <h3>🔐 Seguridad de Acceso (Face ID y Patrón)</h3>
         <p class="helper-text" id="estado-seguridad-texto">Configura el bloqueo biométrico o cambia tu patrón.</p>
@@ -431,7 +530,6 @@
         </div>
       </div>
 
-      <!-- WhatsApp -->
       <div class="card">
         <h3>💬 Enlace con WhatsApp</h3>
         <p class="helper-text">Número con código de país sin signos (ej. Chile: <strong>56912345678</strong>).</p>
@@ -448,11 +546,10 @@
         </div>
       </div>
 
-      <!-- Zona de Datos -->
       <div class="card">
         <h3>Zona de Datos</h3>
         <p class="helper-text">Tus movimientos, presupuestos y partidas personalizadas se guardan localmente en este dispositivo.</p>
-        <button id="btn-borrar-todo" class="btn btn-danger">🗑️ Borrar Movimientos y Presupuestos</button>
+        <button id="btn-borrar-todo" class="btn btn-danger">🗑️ Borrar Todos los Movimientos y Presupuestos</button>
       </div>
     </section>
   </div>
